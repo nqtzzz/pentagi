@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -20,6 +21,26 @@ import (
 	"github.com/vxcontrol/langchaingo/llms"
 	"github.com/vxcontrol/langchaingo/llms/streaming"
 )
+
+// builtinTools is the complete set of tools Claude Code v2.x ships with.
+// We deny each one explicitly so the LLM is forced to emit our envelope
+// instead of using its native tool surface. The list was captured from
+// the CLI's `system.init` event in stream-json output; if Anthropic adds
+// a new tool, this list must be updated and the e2e test will catch it.
+var builtinTools = []string{
+	"Task", "AskUserQuestion", "Bash", "BashOutput", "KillShell",
+	"CronCreate", "CronDelete", "CronList",
+	"Edit", "Write", "Read", "NotebookEdit",
+	"Glob", "Grep",
+	"EnterPlanMode", "ExitPlanMode",
+	"EnterWorktree", "ExitWorktree",
+	"Monitor",
+	"PushNotification", "ScheduleWakeup",
+	"Skill", "TaskOutput", "TaskStop",
+	"TodoWrite", "ToolSearch",
+	"WebFetch", "WebSearch",
+	"SendUserMessage", "SlashCommand",
+}
 
 // callRaw runs one `claude -p` invocation against the per-token sandbox
 // container, parses its stream-json output, and returns a synthesized
@@ -65,6 +86,14 @@ func (p *claudeCodeProvider) callRaw(
 
 	model := p.Model(opt)
 
+	// Disable every built-in tool we know about. Claude Code's
+	// `--disallowedTools` flag matches literal tool names — there is no
+	// wildcard. If we miss one and it gets added in a future CLI release,
+	// Claude could ignore the system-prompt envelope contract and execute
+	// against the sandbox container's filesystem directly. The empty
+	// `--allowedTools` flag is the belt-and-suspenders backstop.
+	disallowedTools := strings.Join(builtinTools, ",")
+
 	cmd := []string{
 		"sh", "-c",
 		fmt.Sprintf(
@@ -72,10 +101,12 @@ func (p *claudeCodeProvider) callRaw(
 				"--output-format stream-json "+
 				"--include-partial-messages "+
 				"--verbose "+
-				"--disallowedTools '*' "+
+				"--disallowedTools %s "+
+				"--allowedTools '' "+
+				"--disable-slash-commands "+
 				"--append-system-prompt \"$(cat system.txt)\" "+
 				"--model %q",
-			scratch, model,
+			scratch, disallowedTools, model,
 		),
 	}
 

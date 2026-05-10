@@ -21,6 +21,7 @@ enum ProviderType {
   glm
   kimi
   qwen
+  claudecode
 }
 
 # Reasoning effort levels for advanced AI models (OpenAI format)

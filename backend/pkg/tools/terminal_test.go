@@ -99,6 +99,12 @@ func (m *contextAwareMockDockerClient) CopyFromContainer(_ context.Context, _ st
 }
 func (m *contextAwareMockDockerClient) Cleanup(_ context.Context) error { return nil }
 func (m *contextAwareMockDockerClient) GetDefaultImage() string         { return "test-image" }
+func (m *contextAwareMockDockerClient) RunAuxContainer(_ context.Context, _ string, _ string, _ []string) (string, error) {
+	return "", nil
+}
+func (m *contextAwareMockDockerClient) RemoveAuxContainer(_ context.Context, _ string) error {
+	return nil
+}
 
 var _ docker.DockerClient = (*contextAwareMockDockerClient)(nil)
 

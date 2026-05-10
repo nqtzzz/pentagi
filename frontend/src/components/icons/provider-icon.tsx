@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 
 import Anthropic from './anthropic';
 import Bedrock from './bedrock';
+import ClaudeCode from './claude-code';
 import Custom from './custom';
 import DeepSeek from './deepseek';
 import Gemini from './gemini';
@@ -31,6 +32,7 @@ interface ProviderIconProps {
 const providerIcons: Record<ProviderType, ProviderIconConfig> = {
     [ProviderType.Anthropic]: { className: 'text-purple-500', icon: Anthropic },
     [ProviderType.Bedrock]: { className: 'text-blue-500', icon: Bedrock },
+    [ProviderType.Claudecode]: { className: 'text-purple-600', icon: ClaudeCode },
     [ProviderType.Custom]: { className: 'text-blue-500', icon: Custom },
     [ProviderType.Deepseek]: { className: 'text-blue-600', icon: DeepSeek },
     [ProviderType.Gemini]: { className: 'text-blue-500', icon: Gemini },

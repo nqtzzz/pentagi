@@ -65,6 +65,13 @@ type DockerClient interface {
 	CopyFromContainer(ctx context.Context, containerID string, srcPath string) (io.ReadCloser, container.PathStat, error)
 	Cleanup(ctx context.Context) error
 	GetDefaultImage() string
+
+	// RunAuxContainer creates and starts a long-lived auxiliary container that is NOT
+	// tracked in the per-flow `containers` DB table. The caller owns the lifecycle and
+	// must remove it via RemoveAuxContainer. Used for shared, per-token sandboxes (e.g.
+	// the claudecode provider's CLI host).
+	RunAuxContainer(ctx context.Context, name, image string, env []string) (string, error)
+	RemoveAuxContainer(ctx context.Context, containerID string) error
 }
 
 func GetPrimaryContainerPorts(flowID int64) []int {
@@ -573,6 +580,98 @@ func (dc *dockerClient) CopyFromContainer(
 	srcPath string,
 ) (io.ReadCloser, container.PathStat, error) {
 	return dc.client.CopyFromContainer(ctx, containerID, srcPath)
+}
+
+func (dc *dockerClient) RunAuxContainer(
+	ctx context.Context,
+	name, imageName string,
+	env []string,
+) (string, error) {
+	logger := dc.logger.WithContext(ctx).WithFields(logrus.Fields{
+		"image": imageName,
+		"name":  name,
+		"type":  "aux",
+	})
+
+	if err := dc.pullImage(ctx, imageName); err != nil {
+		return "", fmt.Errorf("failed to pull aux image %q: %w", imageName, err)
+	}
+
+	hostname := fmt.Sprintf("%08x", crc32.ChecksumIEEE([]byte(name)))
+
+	cfg := &container.Config{
+		Image:    imageName,
+		Hostname: hostname,
+		Env:      env,
+		Tty:      false,
+		Labels: map[string]string{
+			"pentagi.aux": "true",
+		},
+	}
+
+	hostCfg := &container.HostConfig{
+		AutoRemove: false,
+		LogConfig: container.LogConfig{
+			Type: "json-file",
+			Config: map[string]string{
+				"max-size": "10m",
+				"max-file": "3",
+			},
+		},
+		RestartPolicy: container.RestartPolicy{
+			Name: container.RestartPolicyDisabled,
+		},
+	}
+
+	var netCfg *network.NetworkingConfig
+	if dc.network == "host" {
+		hostCfg.NetworkMode = container.NetworkMode("host")
+	} else if dc.network != "" {
+		netCfg = &network.NetworkingConfig{
+			EndpointsConfig: map[string]*network.EndpointSettings{
+				dc.network: {},
+			},
+		}
+	}
+
+	// best-effort cleanup of stale container with the same name from prior runs
+	if existing, err := dc.client.ContainerList(ctx, container.ListOptions{All: true}); err == nil {
+		opts := container.RemoveOptions{Force: true, RemoveVolumes: true}
+		for _, c := range existing {
+			for _, n := range c.Names {
+				if strings.TrimPrefix(n, "/") == name {
+					_ = dc.client.ContainerRemove(ctx, c.ID, opts)
+				}
+			}
+		}
+	}
+
+	resp, err := dc.client.ContainerCreate(ctx, cfg, hostCfg, netCfg, nil, name)
+	if err != nil {
+		return "", fmt.Errorf("failed to create aux container: %w", err)
+	}
+
+	if err := dc.client.ContainerStart(ctx, resp.ID, container.StartOptions{}); err != nil {
+		_ = dc.client.ContainerRemove(ctx, resp.ID, container.RemoveOptions{Force: true, RemoveVolumes: true})
+		return "", fmt.Errorf("failed to start aux container: %w", err)
+	}
+
+	logger.WithField("local_id", resp.ID).Info("aux container started")
+	return resp.ID, nil
+}
+
+func (dc *dockerClient) RemoveAuxContainer(ctx context.Context, containerID string) error {
+	if containerID == "" {
+		return nil
+	}
+	err := dc.client.ContainerRemove(ctx, containerID, container.RemoveOptions{
+		Force:         true,
+		RemoveVolumes: true,
+	})
+	if err != nil && !client.IsErrNotFound(err) {
+		return fmt.Errorf("failed to remove aux container: %w", err)
+	}
+	return nil
 }
 
 func (dc *dockerClient) pullImage(ctx context.Context, imageName string) error {

@@ -1,0 +1,28 @@
+# Claude Code routes calls through the `claude` CLI which uses the same
+# Claude model family as the Anthropic provider. Operator pays via their
+# Claude.ai subscription, so per-token prices are zero here.
+
+- name: claude-haiku-4-5
+  description: Fast and efficient model with exceptional function calling. Routed through Claude Code CLI; cost charged against your Claude.ai subscription.
+  thinking: false
+  release_date: 2025-10-15
+
+- name: claude-sonnet-4-5
+  description: Balanced reasoning and speed for multi-phase security workflows. Routed through Claude Code CLI; cost charged against your Claude.ai subscription.
+  thinking: true
+  release_date: 2025-09-29
+
+- name: claude-sonnet-4-6
+  description: Latest Sonnet with adaptive thinking. Routed through Claude Code CLI; cost charged against your Claude.ai subscription.
+  thinking: true
+  release_date: 2026-02-17
+
+- name: claude-opus-4-5
+  description: Highest reasoning depth for autonomous penetration testing. Routed through Claude Code CLI; cost charged against your Claude.ai subscription.
+  thinking: true
+  release_date: 2025-11-24
+
+- name: claude-opus-4-6
+  description: Most capable model for autonomous agents. Routed through Claude Code CLI; cost charged against your Claude.ai subscription.
+  thinking: true
+  release_date: 2026-02-05

@@ -889,16 +889,17 @@ func (e PromptValidationErrorType) MarshalGQL(w io.Writer) {
 type ProviderType string
 
 const (
-	ProviderTypeOpenai    ProviderType = "openai"
-	ProviderTypeAnthropic ProviderType = "anthropic"
-	ProviderTypeGemini    ProviderType = "gemini"
-	ProviderTypeBedrock   ProviderType = "bedrock"
-	ProviderTypeOllama    ProviderType = "ollama"
-	ProviderTypeCustom    ProviderType = "custom"
-	ProviderTypeDeepseek  ProviderType = "deepseek"
-	ProviderTypeGlm       ProviderType = "glm"
-	ProviderTypeKimi      ProviderType = "kimi"
-	ProviderTypeQwen      ProviderType = "qwen"
+	ProviderTypeOpenai     ProviderType = "openai"
+	ProviderTypeAnthropic  ProviderType = "anthropic"
+	ProviderTypeGemini     ProviderType = "gemini"
+	ProviderTypeBedrock    ProviderType = "bedrock"
+	ProviderTypeOllama     ProviderType = "ollama"
+	ProviderTypeCustom     ProviderType = "custom"
+	ProviderTypeDeepseek   ProviderType = "deepseek"
+	ProviderTypeGlm        ProviderType = "glm"
+	ProviderTypeKimi       ProviderType = "kimi"
+	ProviderTypeQwen       ProviderType = "qwen"
+	ProviderTypeClaudecode ProviderType = "claudecode"
 )
 
 var AllProviderType = []ProviderType{
@@ -912,11 +913,12 @@ var AllProviderType = []ProviderType{
 	ProviderTypeGlm,
 	ProviderTypeKimi,
 	ProviderTypeQwen,
+	ProviderTypeClaudecode,
 }
 
 func (e ProviderType) IsValid() bool {
 	switch e {
-	case ProviderTypeOpenai, ProviderTypeAnthropic, ProviderTypeGemini, ProviderTypeBedrock, ProviderTypeOllama, ProviderTypeCustom, ProviderTypeDeepseek, ProviderTypeGlm, ProviderTypeKimi, ProviderTypeQwen:
+	case ProviderTypeOpenai, ProviderTypeAnthropic, ProviderTypeGemini, ProviderTypeBedrock, ProviderTypeOllama, ProviderTypeCustom, ProviderTypeDeepseek, ProviderTypeGlm, ProviderTypeKimi, ProviderTypeQwen, ProviderTypeClaudecode:
 		return true
 	}
 	return false

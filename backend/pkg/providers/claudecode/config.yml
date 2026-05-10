@@ -1,0 +1,85 @@
+# Claude Code provider — agent options.
+#
+# Pricing is intentionally zero: when calls are routed through the `claude`
+# CLI authenticated with a personal OAuth token, cost is borne by the
+# operator's Claude.ai Pro/Max subscription rather than per-token API
+# billing. We still record token counts for observability.
+
+simple:
+  model: claude-haiku-4-5
+  temperature: 0.5
+  n: 1
+  max_tokens: 8192
+
+simple_json:
+  model: claude-haiku-4-5
+  temperature: 0.5
+  n: 1
+  max_tokens: 4096
+  json: true
+
+primary_agent:
+  model: claude-sonnet-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 16384
+
+assistant:
+  model: claude-sonnet-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 16384
+
+generator:
+  model: claude-opus-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 32768
+
+refiner:
+  model: claude-sonnet-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 20480
+
+adviser:
+  model: claude-sonnet-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 8192
+
+reflector:
+  model: claude-haiku-4-5
+  temperature: 0.7
+  n: 1
+  max_tokens: 4096
+
+searcher:
+  model: claude-haiku-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 8192
+
+enricher:
+  model: claude-haiku-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 4096
+
+coder:
+  model: claude-sonnet-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 20480
+
+installer:
+  model: claude-sonnet-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 16384
+
+pentester:
+  model: claude-sonnet-4-5
+  temperature: 1.0
+  n: 1
+  max_tokens: 8192

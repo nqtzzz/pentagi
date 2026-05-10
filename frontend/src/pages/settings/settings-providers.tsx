@@ -22,6 +22,7 @@ import type { ProviderConfigFragmentFragment } from '@/graphql/types';
 
 import Anthropic from '@/components/icons/anthropic';
 import Bedrock from '@/components/icons/bedrock';
+import ClaudeCode from '@/components/icons/claude-code';
 import Custom from '@/components/icons/custom';
 import DeepSeek from '@/components/icons/deepseek';
 import Gemini from '@/components/icons/gemini';
@@ -51,6 +52,7 @@ type Provider = ProviderConfigFragmentFragment;
 const providerIcons: Record<ProviderType, React.ComponentType<any>> = {
     [ProviderType.Anthropic]: Anthropic,
     [ProviderType.Bedrock]: Bedrock,
+    [ProviderType.Claudecode]: ClaudeCode,
     [ProviderType.Custom]: Custom,
     [ProviderType.Deepseek]: DeepSeek,
     [ProviderType.Gemini]: Gemini,
@@ -64,6 +66,7 @@ const providerIcons: Record<ProviderType, React.ComponentType<any>> = {
 const providerTypes = [
     { label: 'Anthropic', type: ProviderType.Anthropic },
     { label: 'Bedrock', type: ProviderType.Bedrock },
+    { label: 'Claude Code (OAuth)', type: ProviderType.Claudecode },
     { label: 'Custom', type: ProviderType.Custom },
     { label: 'DeepSeek', type: ProviderType.Deepseek },
     { label: 'Gemini', type: ProviderType.Gemini },

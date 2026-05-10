@@ -21,6 +21,7 @@ import (
 	obs "pentagi/pkg/observability"
 	"pentagi/pkg/providers/anthropic"
 	"pentagi/pkg/providers/bedrock"
+	"pentagi/pkg/providers/claudecode"
 	"pentagi/pkg/providers/custom"
 	"pentagi/pkg/providers/deepseek"
 	"pentagi/pkg/providers/embeddings"
@@ -229,6 +230,12 @@ func NewProviderController(
 		defaultConfigs[provider.ProviderQwen] = config
 	}
 
+	if config, err := claudecode.DefaultProviderConfig(); err != nil {
+		return nil, fmt.Errorf("failed to create claudecode provider config: %w", err)
+	} else {
+		defaultConfigs[provider.ProviderClaudeCode] = config
+	}
+
 	if cfg.OpenAIKey != "" {
 		p, err := openai.New(cfg, provider.DefaultProviderNameOpenAI, defaultConfigs[provider.ProviderOpenAI])
 		if err != nil {
@@ -320,6 +327,15 @@ func NewProviderController(
 		}
 
 		providers[provider.DefaultProviderNameQwen] = p
+	}
+
+	if cfg.ClaudeCodeOAuthToken != "" {
+		p, err := claudecode.New(cfg, docker, provider.DefaultProviderNameClaudeCode, defaultConfigs[provider.ProviderClaudeCode])
+		if err != nil {
+			return nil, fmt.Errorf("failed to create claudecode provider: %w", err)
+		}
+
+		providers[provider.DefaultProviderNameClaudeCode] = p
 	}
 
 	summarizerAgent := csum.NewSummarizer(csum.SummarizerConfig{
@@ -720,6 +736,8 @@ func (pc *providerController) GetProvider(
 		return pc.Providers.Get(provider.DefaultProviderNameKimi)
 	case provider.DefaultProviderNameQwen:
 		return pc.Providers.Get(provider.DefaultProviderNameQwen)
+	case provider.DefaultProviderNameClaudeCode:
+		return pc.Providers.Get(provider.DefaultProviderNameClaudeCode)
 	}
 
 	return nil, fmt.Errorf("provider '%s' not found", prvname)
@@ -826,6 +844,12 @@ func (pc *providerController) NewProvider(prv database.Provider) (provider.Provi
 			return nil, fmt.Errorf("failed to build qwen provider config: %w", err)
 		}
 		return qwen.New(pc.cfg, providerName, qwenConfig)
+	case provider.ProviderClaudeCode:
+		ccConfig, err := claudecode.BuildProviderConfig(prv.Config)
+		if err != nil {
+			return nil, fmt.Errorf("failed to build claudecode provider config: %w", err)
+		}
+		return claudecode.New(pc.cfg, pc.docker, providerName, ccConfig)
 	default:
 		return nil, fmt.Errorf("unknown provider type: %s", prv.Type)
 	}
@@ -1164,6 +1188,8 @@ func (pc *providerController) buildProviderFromConfig(
 		return kimi.New(pc.cfg, prvname, config)
 	case provider.ProviderQwen:
 		return qwen.New(pc.cfg, prvname, config)
+	case provider.ProviderClaudeCode:
+		return claudecode.New(pc.cfg, pc.docker, prvname, config)
 	default:
 		return nil, fmt.Errorf("unknown provider type: %s", prvtype)
 	}

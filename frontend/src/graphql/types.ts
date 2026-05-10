@@ -628,6 +628,7 @@ export type ProviderTestResult = {
 export enum ProviderType {
     Anthropic = 'anthropic',
     Bedrock = 'bedrock',
+    Claudecode = 'claudecode',
     Custom = 'custom',
     Deepseek = 'deepseek',
     Gemini = 'gemini',
